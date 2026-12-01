@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/Windows-11-0078D4?logo=windows&logoColor=white)
 ![Rust](https://img.shields.io/badge/built%20with-Rust-B7410E?logo=rust&logoColor=white)
-![Version](https://img.shields.io/badge/version-0.2.0-8B5CF6)
+![Version](https://img.shields.io/badge/version-0.2.1-8B5CF6)
 ![Size](https://img.shields.io/badge/installer-2%20MB-22C55E)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
@@ -94,7 +94,7 @@ Windows notifications appear as a card in the notch instead of a banner in the c
 
 ## Install
 
-1. Download **`HolmBar-Setup-0.2.0.exe`** from the
+1. Download **`HolmBar-Setup-0.2.1.exe`** from the
    [latest release](https://github.com/fahrilshaputraa/holm/releases/latest).
 2. Run it and click **Install**. No administrator rights are needed — HolmBar installs for your user account
    into `%LOCALAPPDATA%\Programs\HolmBar`.
@@ -108,7 +108,7 @@ Windows notifications appear as a card in the notch instead of a banner in the c
 **Uninstall** from *Windows Settings → Apps → Installed apps → HolmBar*. Your settings in `%APPDATA%\HolmBar`
 are kept; delete that folder if you no longer want them.
 
-Silent install for scripts: `HolmBar-Setup-0.2.0.exe /S` (add `/noautostart` or `/norun` as needed).
+Silent install for scripts: `HolmBar-Setup-0.2.1.exe /S` (add `/noautostart` or `/norun` as needed).
 
 **Requirements:** Windows 11, 64-bit. Windows 10 should work but has not been tested.
 

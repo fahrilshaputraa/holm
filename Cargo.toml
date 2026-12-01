@@ -1,6 +1,6 @@
 [package]
 name = "holm-bar"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Menu bar, notch (dynamic island), dan Dock bergaya macOS untuk Windows"
 repository = "https://github.com/fahrilshaputraa/holm"

@@ -88,7 +88,7 @@ Notifikasi Windows tampil sebagai kartu di notch, bukan banner di pojok layar.
 
 ## Pemasangan
 
-1. Unduh **`HolmBar-Setup-0.2.0.exe`** dari
+1. Unduh **`HolmBar-Setup-0.2.1.exe`** dari
    [rilis terbaru](https://github.com/fahrilshaputraa/holm/releases/latest).
 2. Jalankan lalu klik **Pasang**. Tidak perlu hak administrator — HolmBar dipasang untuk akun Anda di
    `%LOCALAPPDATA%\Programs\HolmBar`.
@@ -103,7 +103,7 @@ Notifikasi Windows tampil sebagai kartu di notch, bukan banner di pojok layar.
 **Menghapus:** *Settings Windows → Apps → Installed apps → HolmBar*. Pengaturan Anda di `%APPDATA%\HolmBar`
 tidak dihapus; hapus folder itu bila tidak diperlukan lagi.
 
-Pemasangan senyap untuk skrip: `HolmBar-Setup-0.2.0.exe /S` (tambahkan `/noautostart` atau `/norun` bila perlu).
+Pemasangan senyap untuk skrip: `HolmBar-Setup-0.2.1.exe /S` (tambahkan `/noautostart` atau `/norun` bila perlu).
 
 **Kebutuhan:** Windows 11, 64-bit. Windows 10 seharusnya bisa tetapi belum diuji.
 
