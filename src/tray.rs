@@ -388,12 +388,15 @@ pub fn split() -> (Vec<View>, Vec<View>) {
     // Yang disematkan di config selalu duluan, sesuai urutan daftar pinned.
     let mut ordered: Vec<_> = all.into_iter().collect();
     ordered.sort_by_key(|(_, pinned, _)| !*pinned);
+    // Mode "windows" di laptop baru atau Windows 10: belum ada ikon yang ditandai tampil di taskbar
+    // (IsPromoted), sehingga bar kosong dan semua ikon tersembunyi di popup. Saat itu tampilkan semuanya.
+    let any_promoted = mode != "all" && mode != "none" && ordered.iter().any(|(_, _, exe)| is_promoted(exe));
     for (v, pinned, exe) in ordered {
         let want = pinned
             || match mode.as_str() {
                 "all" => true,
                 "none" => false,
-                _ => is_promoted(&exe),
+                _ => !any_promoted || is_promoted(&exe),
             };
         if want && inline.len() < max {
             inline.push(v);

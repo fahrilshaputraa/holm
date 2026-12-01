@@ -48,7 +48,6 @@ const TICK_MS: u32 = 15_000;
 
 /// Pesan thread (hwnd kosong) yang ditangani di message loop.
 const WM_FOREGROUND: u32 = WM_APP + 2;
-const WM_REBUILD: u32 = WM_APP + 10;
 /// Dikirim instance kedua ke jendela IPC: buka Pengaturan.
 const WM_OPEN_SETTINGS: u32 = WM_APP + 11;
 /// `holm-bar.exe --preview`: instance kedua meminta kartu contoh berikutnya di notch.
@@ -103,7 +102,10 @@ const WM_SHOTS: u32 = WM_APP + 15;
 const IPC_CLASS: PCWSTR = w!("HolmBarIpcClass");
 
 static MAIN_TID: AtomicU32 = AtomicU32::new(0);
-static REBUILD_PENDING: AtomicBool = AtomicBool::new(false);
+
+/// Jeda sebelum rebuild setelah layar berubah: kabel HDMI/monitor murah sering putus-sambung beberapa kali
+/// dalam sekejap, jadi rentetan event digabung menjadi satu rebuild setelah keadaan tenang.
+const REBUILD_DELAY_MS: u32 = 400;
 /// Ada aplikasi layar penuh: bar/notch/Dock turun ke dasar dan tidak boleh dirampas kembali.
 pub static FULLSCREEN: AtomicBool = AtomicBool::new(false);
 static QUITTING: AtomicBool = AtomicBool::new(false);
@@ -120,6 +122,8 @@ struct Windows {
 
 thread_local! {
     static WINDOWS: RefCell<Windows> = RefCell::new(Windows::default());
+    static LAST_MONITORS: RefCell<Vec<monitors::Mon>> = const { RefCell::new(Vec::new()) };
+    static REBUILD_TIMER: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
 }
 
 fn docks() -> Vec<HWND> {
@@ -260,8 +264,8 @@ fn create(class: &str, title: PCWSTR) -> Option<HWND> {
 
 /// Bangun ulang jendela: satu bar dan satu notch per monitor terpilih (sesuai config & layar saat ini).
 fn rebuild() {
-    REBUILD_PENDING.store(false, Ordering::SeqCst);
     REBUILDING.store(true, Ordering::SeqCst);
+    LAST_MONITORS.with(|m| *m.borrow_mut() = monitors::all());
     destroy_all();
     let cfg = config::current();
     lyrics::ENABLED.store(cfg.lyrics.enabled, Ordering::Relaxed);
@@ -327,12 +331,28 @@ fn rebuild() {
     REBUILDING.store(false, Ordering::SeqCst);
 }
 
-/// Jadwalkan rebuild; banyak pemicu (satu per bar) digabung menjadi satu.
-fn request_rebuild() {
-    if !REBUILD_PENDING.swap(true, Ordering::SeqCst) {
+fn cancel_rebuild_timer() {
+    if let Some(t) = REBUILD_TIMER.take() {
         unsafe {
-            let _ = PostThreadMessageW(MAIN_TID.load(Ordering::Relaxed), WM_REBUILD, WPARAM(0), LPARAM(0));
+            let _ = KillTimer(None, t);
         }
+    }
+}
+
+fn request_rebuild() {
+    cancel_rebuild_timer();
+    let id = unsafe { SetTimer(None, 0, REBUILD_DELAY_MS, None) };
+    REBUILD_TIMER.set((id != 0).then_some(id));
+}
+
+/// `WM_DPICHANGED` juga terkirim saat HolmBar sendiri memindah bar ke monitor dengan skala berbeda
+/// (mis. laptop 125% + monitor HDMI 100%). Tanpa pemeriksaan ini rebuild memicu `WM_DPICHANGED` baru,
+/// lalu rebuild lagi tanpa henti: bar, notch, dan Dock berkedip bolak-balik antara monitor utama dan kedua.
+fn rebuild_if_monitors_changed() {
+    cancel_rebuild_timer();
+    let now = monitors::all();
+    if LAST_MONITORS.with(|m| *m.borrow() != now) {
+        rebuild();
     }
 }
 
@@ -620,7 +640,7 @@ fn handle_thread_message(msg: &MSG) {
             let t = unsafe { Box::from_raw(msg.lParam.0 as *mut notifications::Toast) };
             notches().into_iter().for_each(|h| notch::notify(h, (*t).clone()));
         }
-        WM_REBUILD => rebuild(),
+        WM_TIMER if REBUILD_TIMER.get() == Some(msg.wParam.0) => rebuild_if_monitors_changed(),
         tray::WM_TRAY_CHANGED => {
             bars().into_iter().for_each(bar::redraw);
             popup::on_tray_changed();
